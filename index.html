@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra Số Nguyên tố & Hợp số ( wrote: grok )</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 12px;
+            width: 80%;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+        }
+        button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 18px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #5a6fd8;
+            transform: scale(1.05);
+        }
+        .result {
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            min-height: 50px;
+        }
+        .prime { color: #2ecc71; }
+        .composite { color: #e74c3c; }
+        .invalid { color: #f39c12; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kiểm tra Số nguyên tố</h1>
+        <p>Nhập một số nguyên dương:</p>
+        <input type="number" id="numberInput" placeholder="Ví dụ: 17" min="0">
+        <br>
+        <button onclick="checkNumber()">Kiểm tra ngay</button>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        function checkNumber() {
+            const input = document.getElementById("numberInput").value;
+            const x = Number(input);
+            const resultDiv = document.getElementById("result");
+
+            // Kiểm tra đầu vào
+            if (input === "" || isNaN(x) || !Number.isInteger(x) || x < 0) {
+                resultDiv.innerHTML = "<span class='invalid'>Vui lòng nhập số nguyên không âm hợp lệ!</span>";
+                return;
+            }
+
+            if (x <= 1) {
+                resultDiv.innerHTML = `<span class="invalid">${x} không phải số nguyên tố,<br>cũng không phải hợp số.</span>`;
+                return;
+            }
+
+            if (x === 2) {
+                resultDiv.innerHTML = `<span class="prime">${x} là SỐ NGUYÊN TỐ !</span>`;
+                return;
+            }
+
+            if (x % 2 === 0) {
+                resultDiv.innerHTML = `<span class="composite">${x} là HỢP SỐ<br>(chia hết cho 2)</span>`;
+                return;
+            }
+
+            // Kiểm tra từ 3 đến căn bậc 2 của x (chỉ số lẻ)
+            const sqrtX = Math.sqrt(x);
+            for (let i = 3; i <= sqrtX; i += 2) {
+                if (x % i === 0) {
+                    resultDiv.innerHTML = `<span class="composite">${x} là HỢP SỐ<br>(chia hết cho ${i})</span>`;
+                    return;
+                }
+            }
+
+            // Nếu không có ước nào
+            resultDiv.innerHTML = `<span class="prime">${x} là SỐ NGUYÊN TỐ !</span>`;
+        }
+
+        // Cho phép nhấn Enter để kiểm tra
+        document.getElementById("numberInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                checkNumber();
+            }
+        });
+    </script>
+</body>
+</html>
