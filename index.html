@@ -3,121 +3,260 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kiểm tra Số Nguyên tố & Hợp số ( wrote: grok )</title>
+    <title>Kiểm tra số nguyên tố - Lọc số chính phương</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f8f9fa;
         }
+        h1 { text-align: center; color: #343a40; }
         .container {
             background: white;
-            padding: 30px 40px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            text-align: center;
-            max-width: 400px;
-            width: 100%;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
         }
-        h1 {
-            color: #333;
-            margin-bottom: 20px;
+        .input-group {
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+        }
+        label {
+            width: 130px;
+            font-weight: bold;
+            font-size: 18px;
         }
         input {
+            width: 200px;
             padding: 12px;
-            width: 80%;
-            font-size: 18px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
+            font-size: 20px;
+            font-family: monospace;
             text-align: center;
+            letter-spacing: 4px;
         }
         button {
-            margin-top: 20px;
-            padding: 12px 30px;
-            font-size: 18px;
-            background-color: #667eea;
+            padding: 14px 30px;
+            font-size: 20px;
+            background: #007bff;
             color: white;
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            transition: 0.3s;
+            margin: 30px auto;
+            display: block;
         }
-        button:hover {
-            background-color: #5a6fd8;
-            transform: scale(1.05);
+        button:hover { background: #0056b3; }
+        button:disabled { background: #6c757d; cursor: not-allowed; }
+        #fullNumber {
+            font-size: 28px;
+            font-family: monospace;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 8px;
+            word-break: break-all;
         }
-        .result {
-            margin-top: 25px;
+        #result {
+            margin-top: 30px;
             font-size: 22px;
-            font-weight: bold;
-            min-height: 50px;
+            line-height: 2;
+            text-align: center;
         }
-        .prime { color: #2ecc71; }
-        .composite { color: #e74c3c; }
-        .invalid { color: #f39c12; }
+        .prime { color: #28a745; font-weight: bold; }
+        .not-prime { color: #dc3545; font-weight: bold; }
+        .square { color: #fd7e14; font-weight: bold; }
+        .divisor { color: #dc3545; font-size: 24px; }
+        .estimate { color: #856404; background: #fff3cd; padding: 10px; border-radius: 6px; margin: 15px 0; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Kiểm tra Số nguyên tố</h1>
-        <p>Nhập một số nguyên dương:</p>
-        <input type="number" id="numberInput" placeholder="Ví dụ: 17" min="0">
-        <br>
-        <button onclick="checkNumber()">Kiểm tra ngay</button>
-        
-        <div class="result" id="result"></div>
+        <h1>Kiểm tra số nguyên tố lớn<br><small>(Lọc bỏ số chính phương trước)</small></h1>
+
+        <div class="input-group">
+            <label>Phần 1:</label>
+            <input type="text" id="part1" maxlength="6" placeholder="000000">
+        </div>
+        <div class="input-group">
+            <label>Phần 2:</label>
+            <input type="text" id="part2" maxlength="6" placeholder="000000">
+        </div>
+        <div class="input-group">
+            <label>Phần 3:</label>
+            <input type="text" id="part3" maxlength="6" placeholder="000000">
+        </div>
+        <div class="input-group">
+            <label>Phần 4:</label>
+            <input type="text" id="part4" maxlength="6" placeholder="000000">
+        </div>
+
+        <div id="fullNumber">0</div>
+
+        <button id="btn" onclick="kiemTra()">Kiểm tra số nguyên tố</button>
+
+        <div id="result"></div>
     </div>
 
     <script>
-        function checkNumber() {
-            const input = document.getElementById("numberInput").value;
-            const x = Number(input);
-            const resultDiv = document.getElementById("result");
+        const inputs = ['part1', 'part2', 'part3', 'part4'];
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('input', updateFullNumber);
+        });
 
-            // Kiểm tra đầu vào
-            if (input === "" || isNaN(x) || !Number.isInteger(x) || x < 0) {
-                resultDiv.innerHTML = "<span class='invalid'>Vui lòng nhập số nguyên không âm hợp lệ!</span>";
-                return;
+        function updateFullNumber() {
+            let full = inputs.map(id => {
+                let val = document.getElementById(id).value.replace(/\D/g, '');
+                return val.padStart(6, '0').slice(-6);
+            }).join('');
+            
+            full = full.replace(/^0+/, '');
+            if (full === '') full = '0';
+
+            document.getElementById('fullNumber').textContent = full;
+        }
+
+        // Kiểm tra có phải số chính phương không (tính căn bậc hai nguyên)
+        function isPerfectSquare(n) {
+            if (n < 0n) return false;
+            if (n === 0n || n === 1n) return true;
+
+            let low = 1n, high = n;
+            while (low <= high) {
+                let mid = (low + high) / 2n;
+                let sq = mid * mid;
+                if (sq === n) return true;
+                else if (sq < n) low = mid + 1n;
+                else high = mid - 1n;
             }
+            return false;
+        }
 
-            if (x <= 1) {
-                resultDiv.innerHTML = `<span class="invalid">${x} không phải số nguyên tố,<br>cũng không phải hợp số.</span>`;
-                return;
+        // Tính căn bậc hai nguyên (floor sqrt)
+        function sqrtBigInt(n) {
+            if (n < 0n) throw "Negative";
+            if (n === 0n || n === 1n) return n;
+            let low = 1n, high = n, ans = 0n;
+            while (low <= high) {
+                let mid = (low + high) / 2n;
+                if (mid * mid <= n) {
+                    ans = mid;
+                    low = mid + 1n;
+                } else {
+                    high = mid - 1n;
+                }
             }
+            return ans;
+        }
 
-            if (x === 2) {
-                resultDiv.innerHTML = `<span class="prime">${x} là SỐ NGUYÊN TỐ !</span>`;
-                return;
+        // Chia truyền thống, trả về ước số nhỏ nhất >1 nếu có
+        function trialDivisionWithDivisor(n) {
+            if (n < 2n) return 0n;
+            if (n === 2n || n === 3n) return null;
+            if (n % 2n === 0n) return 2n;
+            if (n % 3n === 0n) return 3n;
+
+            let i = 5n;
+            const sqrtN = sqrtBigInt(n);
+
+            while (i <= sqrtN) {
+                if (n % i === 0n) return i;
+                if (n % (i + 2n) === 0n) return i + 2n;
+                i += 6n;
             }
+            return null; // nguyên tố
+        }
 
-            if (x % 2 === 0) {
-                resultDiv.innerHTML = `<span class="composite">${x} là HỢP SỐ<br>(chia hết cho 2)</span>`;
-                return;
-            }
+        // Ước tính thời gian thô
+        function estimateTime(digits) {
+            if (digits <= 6) return "dưới 1 giây";
+            if (digits <= 12) return "vài giây";
+            if (digits <= 16) return "10-60 giây";
+            if (digits <= 20) return "vài phút";
+            return "rất lâu (có thể hàng giờ trên mobile)";
+        }
 
-            // Kiểm tra từ 3 đến căn bậc 2 của x (chỉ số lẻ)
-            const sqrtX = Math.sqrt(x);
-            for (let i = 3; i <= sqrtX; i += 2) {
-                if (x % i === 0) {
-                    resultDiv.innerHTML = `<span class="composite">${x} là HỢP SỐ<br>(chia hết cho ${i})</span>`;
-                    return;
+        async function kiemTra() {
+            const btn = document.getElementById('btn');
+            btn.disabled = true;
+            btn.textContent = "Đang kiểm tra...";
+
+            let parts = inputs.map(id => {
+                let val = document.getElementById(id).value.trim();
+                if (!/^\d{0,6}$/.test(val)) {
+                    alert("Mỗi phần chỉ được nhập tối đa 6 chữ số!");
+                    btn.disabled = false;
+                    btn.textContent = "Kiểm tra số nguyên tố";
+                    return null;
+                }
+                return val.padStart(6, '0');
+            });
+
+            if (parts.includes(null)) return;
+
+            let fullStr = parts.join('').replace(/^0+/, '');
+            if (fullStr === '') fullStr = '0';
+            const n = BigInt(fullStr);
+            const digits = fullStr.length;
+
+            let resultHTML = `
+                <p>Số cần kiểm tra: <strong>${n}</strong> (${digits} chữ số)</p>
+                <div class="estimate">
+                    <strong>Thời gian xử lý ước tính:</strong> ${estimateTime(digits)}
+                </div>
+            `;
+
+            document.getElementById('result').innerHTML = resultHTML;
+            await new Promise(r => setTimeout(r, 100));
+
+            const startTime = performance.now();
+
+            // Bước 1: Kiểm tra số chính phương
+            if (isPerfectSquare(n)) {
+                const root = sqrtBigInt(n); // chính là căn bậc hai
+                resultHTML += `
+                    <p class="square">→ Là số chính phương (${root}² = ${n})</p>
+                    <p class="not-prime">→ Do đó KHÔNG phải số nguyên tố</p>
+                    <p>Thời gian kiểm tra: ${(performance.now() - startTime)/1000.toFixed(3)} giây (rất nhanh vì lọc sớm)</p>
+                `;
+            } else {
+                // Bước 2: Không phải chính phương → chạy chia truyền thống
+                resultHTML += `<p>Không phải số chính phương → Tiến hành kiểm tra nguyên tố...</p>`;
+                document.getElementById('result').innerHTML = resultHTML;
+                await new Promise(r => setTimeout(r, 100));
+
+                const divisor = trialDivisionWithDivisor(n);
+                const timeTaken = ((performance.now() - startTime) / 1000).toFixed(2);
+
+                if (divisor === null) {
+                    resultHTML += `
+                        <p class="prime">→ Là số nguyên tố</p>
+                        <p>Thời gian thực tế: ${timeTaken} giây</p>
+                    `;
+                } else if (divisor === 0n) {
+                    resultHTML += `
+                        <p class="not-prime">→ Không phải số nguyên tố</p>
+                        <p>Thời gian thực tế: ${timeTaken} giây</p>
+                    `;
+                } else {
+                    resultHTML += `
+                        <p class="not-prime">→ Không phải số nguyên tố</p>
+                        <p class="divisor">Chia hết cho: ${divisor}</p>
+                        <p>Thời gian thực tế: ${timeTaken} giây</p>
+                    `;
                 }
             }
 
-            // Nếu không có ước nào
-            resultDiv.innerHTML = `<span class="prime">${x} là SỐ NGUYÊN TỐ !</span>`;
+            document.getElementById('result').innerHTML = resultHTML;
+            btn.disabled = false;
+            btn.textContent = "Kiểm tra số nguyên tố";
         }
 
-        // Cho phép nhấn Enter để kiểm tra
-        document.getElementById("numberInput").addEventListener("keypress", function(e) {
-            if (e.key === "Enter") {
-                checkNumber();
-            }
-        });
+        // Khởi tạo số ban đầu
+        updateFullNumber();
     </script>
 </body>
 </html>
